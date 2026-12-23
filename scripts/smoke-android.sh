@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the published APK on a running emulator, opens it and walks past the first screen.
+# Installs the published APK on a running emulator, opens it, walks through every tab and shares a backup file.
 set -eu
 adb install public/downloads/chalkdesk.apk
 adb logcat -c
