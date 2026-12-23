@@ -102,7 +102,7 @@ test('backup brings everything back except the access code', async ({ page, brow
   await other.getByLabel('Restore').setInputFiles('test-results/backup.json');
   await expect(other.getByText('Backup restored')).toBeVisible();
   await expect(other.getByLabel('Your name')).toHaveValue('Dr. Anita Singh');
-  await other.getByRole('link', { name: 'Marks' }).click(); await other.getByRole('link', { name: /10 B/ }).click();
+  await other.getByRole('link', { name: 'Classes' }).click(); await other.getByRole('link', { name: /10 B/ }).click();
   await expect(other.getByText('1 still to mark')).toBeVisible();
 });
 test('takes the marks screenshots', async ({ page }) => {

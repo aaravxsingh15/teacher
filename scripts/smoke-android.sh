@@ -24,7 +24,7 @@ see "access code is not right\|not set up yet"
 adb exec-out screencap -p > smoke.png
 adb shell input keyevent BACK
 see "What do you need to write"
-tap "Marks"
+tap "Classes"
 see "Add a class"
 tap "Settings"
 see "Larger text"

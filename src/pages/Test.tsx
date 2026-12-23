@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Button, Field, Top } from '../components/ui';
+import { AddUp } from '../components/AddUp';
 import { ResultList } from '../components/Results';
 import { editRoom, setMark, useStore } from '../lib/store';
 import { byRoll, parseMark, summary, testResults, type Mark, type Student, type Test as T } from '../lib/marks';
 
-const TABS = ['Enter marks', 'Results'] as const;
+const TABS = ['Enter marks', 'Add up', 'Results'] as const;
 export default function Test() {
   const { roomId, testId } = useParams(), { rooms } = useStore(), nav = useNavigate();
   const room = rooms.find((r) => r.id === roomId), test = room?.tests.find((t) => t.id === testId);
@@ -18,7 +19,7 @@ export default function Test() {
     <><Top title={`${room.name}: ${test.name}`} />
       <main className="mx-auto max-w-xl px-4 pb-16 pt-4">
         <div className="mb-4 flex rounded-xl bg-tint p-1">{TABS.map((t) => <button key={t} type="button" aria-pressed={t === tab} onClick={() => setTab(t)} className={`min-h-11 flex-1 rounded-lg ${t === tab ? 'bg-surface font-bold' : 'text-muted'}`}>{t}</button>)}</div>
-        {tab === 'Results' ? <ResultList room={room} test={test} /> : <>
+        {tab === 'Results' ? <ResultList room={room} test={test} /> : tab === 'Add up' ? <AddUp room={room} test={test} /> : <>
           <p role="status" className="mb-2 text-muted">Out of {test.max}. {s.left ? `${s.left} still to mark.` : 'Everyone is marked.'} Saves as you type.</p>
           <ul ref={list} className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
             {[...room.students].sort(byRoll).map((st) => <Row key={`${st.id}-${test.max}`} student={st} test={test} save={(m) => setMark(room.id, test.id, st.id, m)} next={next} />)}

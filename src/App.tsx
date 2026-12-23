@@ -9,9 +9,10 @@ import Settings from './pages/Settings';
 import Marks from './pages/Marks';
 import Room from './pages/Room';
 import Test from './pages/Test';
+import Copies from './pages/Copies';
 import Download from './pages/Download';
 
-const TABS = [['/', 'Write', PenLine], ['/marks', 'Marks', ClipboardList], ['/saved', 'Saved', Clock], ['/settings', 'Settings', Cog]] as const;
+const TABS = [['/', 'Write', PenLine], ['/marks', 'Classes', ClipboardList], ['/saved', 'Saved', Clock], ['/settings', 'Settings', Cog]] as const;
 export default function App() {
   const { settings, failed } = useStore(), { pathname } = useLocation();
   useEffect(() => { document.documentElement.classList.toggle('big', settings.bigText); }, [settings.bigText]);
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/message/:id" element={<Compose key={pathname} />} />
         <Route path="/marks" element={<Marks />} />
         <Route path="/marks/:roomId" element={<Room key={pathname} />} />
+        <Route path="/marks/:roomId/copies/:copyId" element={<Copies key={pathname} />} />
         <Route path="/marks/:roomId/:testId" element={<Test key={pathname} />} />
         <Route path="/saved" element={<Saved />} />
         <Route path="/settings" element={<Settings />} />

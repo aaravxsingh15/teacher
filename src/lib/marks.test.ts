@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gradeOf, overallResults, parseMark, parseStudents, repeatedRolls, sheetFor, showPct, summary, testResults, type Room } from './marks';
 const st = (n: number) => ({ id: `s${n}`, roll: n, name: `Student ${n}` });
-const room = (tests: Room['tests'], n = 5): Room => ({ id: 'r', name: '10 B', tests, students: Array.from({ length: n }, (_, i) => st(i + 1)).reverse() });
+const room = (tests: Room['tests'], n = 5): Room => ({ id: 'r', name: '10 B', tests, copies: [], students: Array.from({ length: n }, (_, i) => st(i + 1)).reverse() });
 const t = (id: string, max: number, marks: Room['tests'][0]['marks'], date = '2027-01-01') => ({ id, name: id, date, max, marks });
 
 describe('grades', () => {

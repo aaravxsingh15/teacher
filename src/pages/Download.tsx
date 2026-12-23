@@ -20,7 +20,7 @@ export default function Download() {
           <div className="pb-8 md:py-16">
             <p className="flex items-center gap-2 text-lg font-bold"><img src="/favicon.svg" width={32} height={32} alt="" />ChalkDesk</p>
             <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-5xl">School messages and mark sheets, done faster.</h1>
-            <p className="mt-4 max-w-md text-lg text-white/85">Get formal messages written for you. Enter marks once and get grades, ranks, Excel and PDF.</p>
+            <p className="mt-4 max-w-md text-lg text-white/85">Get formal messages written for you. Enter marks once and get grades, ranks, Excel and PDF. Keep track of every copy.</p>
             <Link to="/" className="mt-6 inline-flex min-h-12 items-center rounded-xl border border-white/50 px-5 font-semibold">Open in browser</Link>
             {qr && <div className="mt-8 hidden items-center gap-4 md:flex"><img src={qr} width={120} height={120} alt={`QR code for ${target}`} className="rounded-xl" /><p className="max-w-44 text-white/85">Scan with your phone’s camera to install.</p></div>}
           </div>

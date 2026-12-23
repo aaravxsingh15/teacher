@@ -1,8 +1,9 @@
+import type { CopySet } from './copies';
 export type Student = { id: string; roll: number; name: string };
 /** A mark is a number or 'AB' for absent. A student with no entry has not been marked yet. */
 export type Mark = number | 'AB';
-export type Test = { id: string; name: string; date: string; max: number; marks: Record<string, Mark> };
-export type Room = { id: string; name: string; students: Student[]; tests: Test[] };
+export type Test = { id: string; name: string; date: string; max: number; marks: Record<string, Mark>; /** Marks per question, from adding up a paper. */ parts?: Record<string, number[]> };
+export type Room = { id: string; name: string; students: Student[]; tests: Test[]; copies: CopySet[] };
 export type Result = { student: Student; got: number | 'AB' | null; max: number; pct: number | null; grade: string; rank: number | null };
 
 export const PASS = 33;

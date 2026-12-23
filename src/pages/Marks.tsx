@@ -11,11 +11,11 @@ export default function Marks() {
   const found = parseStudents(list), twice = repeatedRolls(found), open = adding || rooms.length === 0;
   function add() {
     const id = crypto.randomUUID();
-    addRoom({ id, name: name.trim(), tests: [], students: found.map((s) => ({ ...s, id: crypto.randomUUID() })) });
+    addRoom({ id, name: name.trim(), tests: [], copies: [], students: found.map((s) => ({ ...s, id: crypto.randomUUID() })) });
     void nav(`/marks/${id}`);
   }
   return (
-    <><TabTop title="Marks" />
+    <><TabTop title="Classes" />
       <main className="mx-auto max-w-xl px-4 pb-28 pt-5">
         {rooms.length > 0 && <ul className="mb-5 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {rooms.map((r) => <li key={r.id}><Link to={`/marks/${r.id}`} className="flex min-h-16 items-center px-4 active:bg-tint"><span className="flex-1"><b className="block">{r.name}</b><span className="text-muted">{r.students.length} students, {r.tests.length} {r.tests.length === 1 ? 'test' : 'tests'}</span></span><ChevronRight size={20} className="text-muted" aria-hidden="true" /></Link></li>)}

@@ -11,7 +11,7 @@ const EMPTY: State = { settings: { teacher: '', designation: '', school: '', cla
 function load(): State {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<State> | null;
-    return { settings: { ...EMPTY.settings, ...s?.settings }, saved: Array.isArray(s?.saved) ? s.saved : [], rooms: Array.isArray(s?.rooms) ? s.rooms : [] };
+    return { settings: { ...EMPTY.settings, ...s?.settings }, saved: Array.isArray(s?.saved) ? s.saved : [], rooms: Array.isArray(s?.rooms) ? s.rooms.map((r) => ({ ...r, copies: r.copies ?? [] })) : [] };
   } catch { return EMPTY; }
 }
 let state = load();
@@ -42,6 +42,15 @@ export const setMark = (roomId: string, testId: string, studentId: string, mark:
     return { ...t, marks };
   }),
 }));
+export const setParts = (roomId: string, testId: string, studentId: string, parts: number[]) => editRoom(roomId, (r) => ({
+  ...r,
+  tests: r.tests.map((t) => {
+    if (t.id !== testId) return t;
+    // The total is confirmed with Save, so changing the questions makes the paper unmarked again.
+    const marks = { ...t.marks }; delete marks[studentId];
+    return { ...t, marks, parts: { ...t.parts, [studentId]: parts } };
+  }),
+}));
 
 const id = z.string().min(1).max(60), str = z.string().max(10_000);
 const Backup = z.object({
@@ -55,7 +64,8 @@ const Backup = z.object({
   rooms: z.array(z.object({
     id, name: str,
     students: z.array(z.object({ id, roll: z.number(), name: str })),
-    tests: z.array(z.object({ id, name: str, date: str, max: z.number().positive(), marks: z.record(z.string(), z.union([z.number().min(0), z.literal('AB')])) })),
+    tests: z.array(z.object({ id, name: str, date: str, max: z.number().positive(), marks: z.record(z.string(), z.union([z.number().min(0), z.literal('AB')])), parts: z.record(z.string(), z.array(z.number().min(0))).optional() })),
+    copies: z.array(z.object({ id, name: str, due: str, at: z.record(z.string(), z.union([z.literal(1), z.literal(2), z.literal(3)])) })).default([]),
   })),
 });
 /** Everything except the access code, which should not travel in a file. */
