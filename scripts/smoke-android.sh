@@ -4,7 +4,7 @@ set -eu
 adb install public/downloads/chalkdesk.apk
 adb logcat -c
 adb shell am start -W -n com.chalkdesk.app/.MainActivity
-see() { for _ in $(seq 1 20); do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml 2>/dev/null || true; grep -q "$1" u.xml && return 0; sleep 3; done; echo "::error::never saw: $1. On screen: $(grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | tr '\n' '|' | cut -c1-900) Errors: $(adb logcat -d | grep -E "Capacitor/Console|AndroidRuntime|Capacitor.*(E|rror)" | tail -5 | tr '\n' '|' | cut -c1-900)"; adb exec-out screencap -p > smoke.png; adb logcat -d | tail -200; return 1; }
+see() { for _ in $(seq 1 20); do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml 2>/dev/null || true; grep -q "$1" u.xml && return 0; sleep 3; done; echo "::error::never saw: $1. On screen: $(grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | tr '\n' '|' | cut -c1-900) Bounds: ${X:-} ${Y:-} of $(adb shell wm size | tr -d '\r') Crash: $(adb logcat -d -b crash | grep -vE "^-" | cut -c32-190 | head -14 | tr '\n' '|')"; adb exec-out screencap -p > smoke.png; adb logcat -d | tail -200; return 1; }
 see "Parent-teacher meeting"
 adb exec-out screencap -p > smoke.png
 tap() {
@@ -28,9 +28,9 @@ tap "Marks"
 see "Add a class"
 tap "Settings"
 see "Larger text"
-adb shell input swipe 500 1500 500 200 300
-adb shell input swipe 500 1500 500 200 300
-sleep 2
+# Scroll from the middle of the screen: from the edge it would be Android's home gesture.
+read -r W H < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')
+for _ in 1 2 3 4; do adb shell input swipe $((W / 2)) $((H * 6 / 10)) $((W / 2)) $((H * 3 / 10)) 400; sleep 1; done
 see "Save backup"
 tap "Save backup"
 # Files leave the app through Android's share sheet.
