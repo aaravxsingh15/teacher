@@ -26,6 +26,8 @@ adb shell input keyevent BACK
 see "What do you need to write"
 tap "Classes"
 see "Add a class"
+tap "Papers"
+see "Pick a topic first"
 tap "Settings"
 see "Larger text"
 # Scroll from the middle of the screen: from the edge it would be Android's home gesture.

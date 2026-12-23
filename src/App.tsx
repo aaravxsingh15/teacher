@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { ClipboardList, Clock, PenLine, Settings as Cog } from 'lucide-react';
+import { ClipboardList, Clock, FileText, PenLine, Settings as Cog } from 'lucide-react';
 import { useStore } from './lib/store';
 import Home from './pages/Home';
 import Compose from './pages/Compose';
@@ -10,9 +10,11 @@ import Marks from './pages/Marks';
 import Room from './pages/Room';
 import Test from './pages/Test';
 import Copies from './pages/Copies';
+import Papers from './pages/Papers';
+import Paper from './pages/Paper';
 import Download from './pages/Download';
 
-const TABS = [['/', 'Write', PenLine], ['/marks', 'Classes', ClipboardList], ['/saved', 'Saved', Clock], ['/settings', 'Settings', Cog]] as const;
+const TABS = [['/', 'Write', PenLine], ['/marks', 'Classes', ClipboardList], ['/papers', 'Papers', FileText], ['/saved', 'Saved', Clock], ['/settings', 'Settings', Cog]] as const;
 export default function App() {
   const { settings, failed } = useStore(), { pathname } = useLocation();
   useEffect(() => { document.documentElement.classList.toggle('big', settings.bigText); }, [settings.bigText]);
@@ -28,6 +30,8 @@ export default function App() {
         <Route path="/marks/:roomId" element={<Room key={pathname} />} />
         <Route path="/marks/:roomId/copies/:copyId" element={<Copies key={pathname} />} />
         <Route path="/marks/:roomId/:testId" element={<Test key={pathname} />} />
+        <Route path="/papers" element={<Papers />} />
+        <Route path="/papers/:paperId" element={<Paper key={pathname} />} />
         <Route path="/saved" element={<Saved />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/download" element={<Download />} />

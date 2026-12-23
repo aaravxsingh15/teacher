@@ -1,17 +1,18 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import type { Mark, Room } from './marks';
+import type { Paper } from './paper';
 import type { Audience, Format, Tone } from './topics';
 import type { Names } from './private';
 export type Settings = { teacher: string; designation: string; school: string; classes: string[]; code: string; bigText: boolean };
 export type Saved = { id: string; at: number; topicId: string; title: string; text: string; audience: Audience; format: Format; tone: Tone; names: Names };
-type State = { settings: Settings; saved: Saved[]; rooms: Room[]; failed?: boolean };
+type State = { settings: Settings; saved: Saved[]; rooms: Room[]; papers: Paper[]; failed?: boolean };
 const KEY = 'chalkdesk';
-const EMPTY: State = { settings: { teacher: '', designation: '', school: '', classes: [], code: '', bigText: false }, saved: [], rooms: [] };
+const EMPTY: State = { settings: { teacher: '', designation: '', school: '', classes: [], code: '', bigText: false }, saved: [], rooms: [], papers: [] };
 function load(): State {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<State> | null;
-    return { settings: { ...EMPTY.settings, ...s?.settings }, saved: Array.isArray(s?.saved) ? s.saved : [], rooms: Array.isArray(s?.rooms) ? s.rooms.map((r) => ({ ...r, copies: r.copies ?? [] })) : [] };
+    return { settings: { ...EMPTY.settings, ...s?.settings }, saved: Array.isArray(s?.saved) ? s.saved : [], rooms: Array.isArray(s?.rooms) ? s.rooms.map((r) => ({ ...r, copies: r.copies ?? [] })) : [], papers: Array.isArray(s?.papers) ? s.papers : [] };
   } catch { return EMPTY; }
 }
 let state = load();
@@ -51,6 +52,9 @@ export const setParts = (roomId: string, testId: string, studentId: string, part
     return { ...t, marks, parts: { ...t.parts, [studentId]: parts } };
   }),
 }));
+export const addPaper = (p: Paper) => set({ ...state, papers: [p, ...state.papers] });
+export const deletePaper = (id: string) => set({ ...state, papers: state.papers.filter((p) => p.id !== id) });
+export const editPaper = (id: string, f: (p: Paper) => Paper) => set({ ...state, papers: state.papers.map((p) => (p.id === id ? f(p) : p)) });
 
 const id = z.string().min(1).max(60), str = z.string().max(10_000);
 const Backup = z.object({
@@ -67,13 +71,14 @@ const Backup = z.object({
     tests: z.array(z.object({ id, name: str, date: str, max: z.number().positive(), marks: z.record(z.string(), z.union([z.number().min(0), z.literal('AB')])), parts: z.record(z.string(), z.array(z.number().min(0))).optional() })),
     copies: z.array(z.object({ id, name: str, due: str, at: z.record(z.string(), z.union([z.literal(1), z.literal(2), z.literal(3)])) })).default([]),
   })),
+  papers: z.array(z.object({ id, at: z.number(), title: str, klass: str, time: str, items: z.array(z.object({ id, topic: str, level: z.enum(['Easy', 'Hard']), marks: z.number().positive(), q: str, a: str })) })).default([]),
 });
 /** Everything except the access code, which should not travel in a file. */
 export function backupText() {
   const { code: _, ...settings } = state.settings;
-  return JSON.stringify({ app: 'chalkdesk', settings, saved: state.saved, rooms: state.rooms });
+  return JSON.stringify({ app: 'chalkdesk', settings, saved: state.saved, rooms: state.rooms, papers: state.papers });
 }
 export function readBackup(text: string) {
   try { return Backup.parse(JSON.parse(text)); } catch { return null; }
 }
-export const restore = (b: NonNullable<ReturnType<typeof readBackup>>) => set({ settings: { ...b.settings, code: state.settings.code }, saved: b.saved, rooms: b.rooms });
+export const restore = (b: NonNullable<ReturnType<typeof readBackup>>) => set({ settings: { ...b.settings, code: state.settings.code }, saved: b.saved, rooms: b.rooms, papers: b.papers });

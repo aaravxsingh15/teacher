@@ -33,7 +33,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'ChalkDesk', short_name: 'ChalkDesk', description: "Writes a teacher's formal messages and notices.",
+        name: 'ChalkDesk', short_name: 'ChalkDesk', description: "Formal messages, mark sheets, copy checking and maths papers for teachers.",
         theme_color: '#1C4B3A', background_color: '#F3F6F4', display: 'standalone', orientation: 'portrait', start_url: '/', scope: '/',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

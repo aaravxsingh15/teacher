@@ -5,6 +5,7 @@ For a teacher's daily work:
 - **Messages:** pick a topic, fill in the details, check the message, then copy it or send it on WhatsApp.
 - **Marks:** paste a class list, enter marks, and get grades, ranks and averages, with Excel and PDF. Works offline, without the AI.
 - **Copies:** track whose copies are submitted, checked and returned, and add up a paper question by question.
+- **Maths papers:** questions for classes 6 to 10 with an answer key, as PDF. They are calculated in `src/lib/paper.ts`, not written by AI, and the tests work out every answer a second way.
 
 Grades use the CBSE scale on the exact percentage. Absent students are left out of a test's ranks and average, and count as 0 in the total of all tests. The rules are in `src/lib/marks.ts`.
 

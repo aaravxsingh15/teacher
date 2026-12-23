@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+test('makes a paper, changes it, and prints paper and answers offline', async ({ page, context }) => {
+  await page.goto('/settings'); await page.getByLabel('School').fill('Green Valley School');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('link', { name: 'Papers' }).click();
+  await expect(page.getByRole('button', { name: 'Pick a topic first' })).toBeDisabled();
+  await page.getByLabel('Title').fill('Unit Test 2');
+  for (const t of ['Quadratic equations', 'Trigonometry', 'Coordinate geometry', 'Pair of linear equations']) await page.getByRole('button', { name: t }).click();
+  await page.getByRole('button', { name: 'Hard' }).click(); await page.getByRole('button', { name: '20', exact: true }).click();
+  await page.screenshot({ path: 'test-results/paper-form.png', fullPage: true });
+  await page.getByRole('button', { name: 'Make paper' }).click();
+  await expect(page.getByRole('status')).toHaveText('50 marks');
+  await page.screenshot({ path: 'public/screenshots/paper.png' });
+  const li = page.getByRole('main').getByRole('listitem'), first = await li.first().innerText(), second = await li.nth(1).innerText();
+  await page.getByRole('button', { name: 'Change question 1', exact: true }).click();
+  await expect(li.first()).not.toHaveText(first); expect(await li.nth(1).innerText()).toBe(second);
+  await page.getByLabel('Marks for question 1', { exact: true }).selectOption('5'); await expect(page.getByRole('status')).toHaveText('52 marks');
+  await page.getByRole('button', { name: 'Remove question 2', exact: true }).click(); await expect(page.getByRole('status')).toHaveText('49 marks');
+  await page.getByLabel('Topic').selectOption('Probability'); await page.getByRole('button', { name: 'Add this question' }).click();
+  await expect(li.last()).toContainText('A bag has');
+  await page.getByLabel('Question', { exact: true }).fill('Prove that √2 is irrational.\nWrite each step.'); await page.getByRole('button', { name: 'Add my question' }).click();
+  await page.getByLabel('Time allowed').fill('1 hour');
+  await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true); await page.reload();
+  for (const [b, f] of [['Paper PDF', 'paper'], ['Answer key PDF', 'answers']]) { const d = page.waitForEvent('download'); await page.getByRole('button', { name: b }).click(); const x = await d; expect(x.suggestedFilename()).toBe(`Unit-Test-2-${f}.pdf`); await x.saveAs(`test-results/${f}.pdf`); }
+  await page.getByRole('button', { name: 'Answers', exact: true }).click(); await expect(li.last()).toContainText('Check by hand.');
+  await page.getByRole('button', { name: 'Make another set with new numbers' }).click();
+  await expect(page.getByRole('heading', { name: 'Unit Test 2, Set B' })).toBeVisible(); await expect(li).toHaveCount(21); await expect(li.last()).toContainText('Prove that');
+  await page.getByLabel('Title').fill('गणित'); await page.getByRole('button', { name: 'Paper PDF' }).click(); await expect(page.getByRole('alert')).toContainText('only show English letters');
+  page.once('dialog', (d) => d.accept()); await page.getByRole('button', { name: 'Delete this paper' }).click();
+  await expect(page.getByRole('link', { name: /Unit Test 2/ })).toHaveCount(1);
+});
