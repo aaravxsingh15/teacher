@@ -30,3 +30,6 @@ export function Choice<T extends string>({ label, value, options, onChange }: { 
     </fieldset>
   );
 }
+export function TabTop({ title }: { title: string }) {
+  return <header className="safe-top bg-board text-white"><h1 className="mx-auto max-w-xl px-4 pb-4 pt-5 text-2xl font-bold">{title}</h1></header>;
+}

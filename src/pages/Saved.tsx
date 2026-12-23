@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Trash2 } from 'lucide-react';
+import { TabTop } from '../components/ui';
 import { deleteMessage, useStore } from '../lib/store';
 export default function Saved() {
   const { saved } = useStore(), [q, setQ] = useState(''), [ask, setAsk] = useState('');
   const list = saved.filter((m) => `${m.title} ${m.text}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
-    <main className="safe-top mx-auto max-w-xl px-4 pb-28">
-      <h1 className="pb-3 pt-6 text-2xl font-bold">Saved messages</h1>
+    <><TabTop title="Saved messages" /><main className="mx-auto max-w-xl px-4 pb-28 pt-5">
       {saved.length === 0 ? <p className="text-muted">Every message you write is kept here, on this phone, so you can use it again.</p> : <>
         <input className="input mb-4" type="search" aria-label="Search saved messages" placeholder="Search by name or word" value={q} onChange={(e) => setQ(e.target.value)} />
         {list.length === 0 && <p className="text-muted">Nothing matches “{q}”.</p>}
@@ -20,6 +20,6 @@ export default function Saved() {
             </li>
           ))}
         </ul></>}
-    </main>
+    </main></>
   );
 }
