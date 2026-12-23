@@ -1,6 +1,11 @@
 # ChalkDesk
 
-Writes a teacher's formal messages and notices. Pick a topic, fill in the details, check the message, then copy it or send it on WhatsApp.
+For a teacher's daily work:
+
+- **Messages:** pick a topic, fill in the details, check the message, then copy it or send it on WhatsApp.
+- **Marks:** paste a class list, enter marks, and get grades, ranks and averages, with Excel and PDF. Works offline, without the AI.
+
+Grades use the CBSE scale on the exact percentage. Absent students are left out of a test's ranks and average, and count as 0 in the total of all tests. The rules are in `src/lib/marks.ts`.
 
 Install: open `/download` on the website. Android gets an APK; iPhone uses Safari > Share > Add to Home Screen.
 
@@ -15,7 +20,7 @@ Messages are written by Claude through `api/write.ts`. Add two environment varia
 
 ## Privacy
 
-Student, teacher and school names typed in their own boxes are swapped for placeholders on the phone (`src/lib/private.ts`) and put back after the message arrives. Everything else in the form is sent to Anthropic. Saved messages stay on the phone.
+Student, teacher and school names typed in their own boxes are swapped for placeholders on the phone (`src/lib/private.ts`) and put back after the message arrives. Everything else in the form is sent to Anthropic. Class lists, marks and saved messages stay on the phone. Settings can save and restore a backup file.
 
 ## Development
 

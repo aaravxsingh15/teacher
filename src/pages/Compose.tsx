@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { Check, Copy, MessageCircle, Pencil, Undo2 } from 'lucide-react';
 import { Button, Choice, Field, Top } from '../components/ui';
 import { OTHER, topicById, type Audience, type Format, type Tone } from '../lib/topics';
@@ -18,15 +18,15 @@ const pretty = (type: string | undefined, v: string) => {
 };
 
 export default function Compose() {
-  const params = useParams(), nav = useNavigate(), { settings, saved } = useStore();
+  const params = useParams(), from = useLocation().state as { student?: string; klass?: string; vals?: Record<string, string> } | null, nav = useNavigate(), { settings, saved, rooms } = useStore();
   const [old] = useState(() => saved.find((m) => m.id === params.id));
   const topic = topicById(old?.topicId ?? params.topic), other = topic === OTHER;
   const [audience, setAudience] = useState<Audience>(old?.audience ?? topic.audience);
   const [format, setFormat] = useState<Format>(old?.format ?? topic.format);
   const [tone, setTone] = useState<Tone>(old?.tone ?? topic.tone);
-  const [student, setStudent] = useState(old?.names.Student ?? '');
-  const [klass, setKlass] = useState(old?.names.Class ?? (settings.classes.length === 1 ? settings.classes[0] : ''));
-  const [vals, setVals] = useState<Record<string, string>>({});
+  const [student, setStudent] = useState(old?.names.Student ?? from?.student ?? '');
+  const [klass, setKlass] = useState(old?.names.Class ?? from?.klass ?? (settings.classes.length === 1 ? settings.classes[0] : ''));
+  const [vals, setVals] = useState<Record<string, string>>(from?.vals ?? {});
   const [notes, setNotes] = useState('');
   const [text, setText] = useState(old?.text ?? '');
   const [before, setBefore] = useState<string[]>([]);
@@ -79,7 +79,7 @@ export default function Compose() {
         {other && <Field label="What should it say?"><textarea className="input min-h-32" maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Tell parents the maths exhibition is on Friday and children should bring their models" /></Field>}
         {(topic.student || (other && audience === 'One parent')) && <Field label="Student’s name"><input className="input" value={student} maxLength={80} autoComplete="off" onChange={(e) => setStudent(e.target.value)} /></Field>}
         {!['Principal', 'Staff'].includes(audience) && <Field label="Class"><input className="input" value={klass} maxLength={40} list="classes" autoComplete="off" placeholder="10 B" onChange={(e) => setKlass(e.target.value)} /></Field>}
-        <datalist id="classes">{settings.classes.map((c) => <option key={c} value={c} />)}</datalist>
+        <datalist id="classes">{[...new Set([...settings.classes, ...rooms.map((r) => r.name)])].map((c) => <option key={c} value={c} />)}</datalist>
         {topic.fields.map((f) => <Field key={f.key} label={f.label}><input className="input" type={f.type ?? 'text'} maxLength={300} placeholder={f.hint} value={vals[f.key] ?? ''} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} /></Field>)}
         {!other && <Field label="Anything else to mention"><textarea className="input min-h-20" maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>}
         {other && <Choice label="Who is it for?" value={audience} options={AUDIENCES} onChange={setAudience} />}

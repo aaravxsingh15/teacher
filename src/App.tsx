@@ -1,24 +1,31 @@
 import { useEffect } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Clock, PenLine, Settings as Cog } from 'lucide-react';
+import { ClipboardList, Clock, PenLine, Settings as Cog } from 'lucide-react';
 import { useStore } from './lib/store';
 import Home from './pages/Home';
 import Compose from './pages/Compose';
 import Saved from './pages/Saved';
 import Settings from './pages/Settings';
+import Marks from './pages/Marks';
+import Room from './pages/Room';
+import Test from './pages/Test';
 import Download from './pages/Download';
 
-const TABS = [['/', 'Write', PenLine], ['/saved', 'Saved', Clock], ['/settings', 'Settings', Cog]] as const;
+const TABS = [['/', 'Write', PenLine], ['/marks', 'Marks', ClipboardList], ['/saved', 'Saved', Clock], ['/settings', 'Settings', Cog]] as const;
 export default function App() {
-  const { settings } = useStore(), { pathname } = useLocation();
+  const { settings, failed } = useStore(), { pathname } = useLocation();
   useEffect(() => { document.documentElement.classList.toggle('big', settings.bigText); }, [settings.bigText]);
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <>
+      {failed && <p role="alert" className="bg-danger px-4 py-3 text-white">This phone could not save your last change. Free up some storage, then make the change again.</p>}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/write/:topic" element={<Compose key={pathname} />} />
         <Route path="/message/:id" element={<Compose key={pathname} />} />
+        <Route path="/marks" element={<Marks />} />
+        <Route path="/marks/:roomId" element={<Room key={pathname} />} />
+        <Route path="/marks/:roomId/:testId" element={<Test key={pathname} />} />
         <Route path="/saved" element={<Saved />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/download" element={<Download />} />

@@ -44,6 +44,7 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], globIgnores: ['screenshots/**'], navigateFallback: '/index.html', navigateFallbackDenylist: [/^\/(api|downloads)\//] },
     }),
   ],
+  resolve: { alias: Object.fromEntries(['html2canvas', 'dompurify', 'canvg'].map((m) => [m, new URL('./src/lib/empty.ts', import.meta.url).pathname])) },
   build: { target: 'es2022' },
   test: { include: ['src/**/*.test.ts'] },
 } as never);

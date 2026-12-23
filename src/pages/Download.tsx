@@ -19,8 +19,8 @@ export default function Download() {
         <div className="mx-auto grid max-w-4xl items-center gap-8 px-5 pt-6 md:grid-cols-[1.3fr_1fr]">
           <div className="pb-8 md:py-16">
             <p className="flex items-center gap-2 text-lg font-bold"><img src="/favicon.svg" width={32} height={32} alt="" />ChalkDesk</p>
-            <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-5xl">School messages, written for you.</h1>
-            <p className="mt-4 max-w-md text-lg text-white/85">Pick a topic, add the details, and get a formal message ready for WhatsApp or the notice board.</p>
+            <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-5xl">School messages and mark sheets, done faster.</h1>
+            <p className="mt-4 max-w-md text-lg text-white/85">Get formal messages written for you. Enter marks once and get grades, ranks, Excel and PDF.</p>
             <Link to="/" className="mt-6 inline-flex min-h-12 items-center rounded-xl border border-white/50 px-5 font-semibold">Open in browser</Link>
             {qr && <div className="mt-8 hidden items-center gap-4 md:flex"><img src={qr} width={120} height={120} alt={`QR code for ${target}`} className="rounded-xl" /><p className="max-w-44 text-white/85">Scan with your phone’s camera to install.</p></div>}
           </div>
@@ -28,7 +28,7 @@ export default function Download() {
         </div>
       </header>
       <main className="mx-auto grid max-w-4xl items-start gap-4 px-5 py-8 md:grid-cols-2">{ios ? [iphone, android] : [android, iphone]}</main>
-      <p className="mx-auto max-w-4xl px-5 pb-10 text-muted">You need an access code to write messages. Enter it in Settings after you install.</p>
+      <p className="mx-auto max-w-4xl px-5 pb-10 text-muted">You need an access code to write messages. Enter it in Settings after you install. Mark sheets work without one.</p>
     </>
   );
 }

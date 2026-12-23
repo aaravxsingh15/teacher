@@ -22,4 +22,18 @@ see "Write message"
 tap "Write message"
 see "access code is not right\|not set up yet"
 adb exec-out screencap -p > smoke.png
+adb shell input keyevent BACK
+see "What do you need to write"
+tap "Marks"
+see "Add a class"
+tap "Settings"
+see "Larger text"
+adb shell input swipe 500 1500 500 200 300
+adb shell input swipe 500 1500 500 200 300
+sleep 2
+see "Save backup"
+tap "Save backup"
+# Files leave the app through Android's share sheet.
+see "chalkdesk-backup"
+adb exec-out screencap -p > smoke.png
 adb shell pidof com.chalkdesk.app
